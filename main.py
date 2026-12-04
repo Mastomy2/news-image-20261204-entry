@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ship the news poster for Friday 4 December 2026.
+"""Ship the v2 news poster for Friday 4 December 2026.
 
 Reads ``image.png`` sitting next to this script, checks that it is a
 whole, valid PNG of exactly 1024x1024 pixels and at most 1 MiB, then
@@ -14,6 +14,7 @@ Exit 0 when the copy lands, exit 1 with a message on stderr when
 any check fails.
 """
 
+import hashlib
 import os
 import struct
 import sys
@@ -128,8 +129,9 @@ def main():
     if written != blob:
         fail("entry.png on disk differs from image.png")
 
-    print("entry.png written (%d bytes, %dx%d)"
-          % (len(blob), width, height))
+    print("entry.png written (%d bytes, %dx%d, sha256 %s)"
+          % (len(blob), width, height,
+             hashlib.sha256(blob).hexdigest()))
     return 0
 
 

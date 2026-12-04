@@ -1,40 +1,64 @@
 #!/usr/bin/env python3
-"""Render the world-news poster for Friday 4 December 2026.
+"""Render the world-news poster for Friday 4 December 2026 (v2).
 
-Draws a 1024x1024 broadsheet with PIL and the DejaVu fonts on this
-machine, and writes image.png next to this script.
+A dense broadsheet: masthead naming the day, one lead story, ten
+grid stories, six one-line briefs, footer with sources and a
+compilation stamp. Drawn with PIL and the DejaVu fonts on this
+machine; writes image.png next to this script.
 
-Every item on the poster happened, or was first reported, on
-4 December 2026:
-  - RBI December rate decision due 10:00 IST (Reuters, Forbes India,
-    FXStreet, all 4 Dec) — expected second straight hike, 25 or 50 bps,
-    inflation above 6%, rupee near 92.74/USD.
-  - Sara Duterte takes the stand at 10:00 Manila in her own Senate
-    impeachment trial (Reuters, 4 Dec brief).
-  - US November jobs report due 08:30 ET (4 Dec briefing).
-  - F1 Abu Dhabi GP Friday practice opens the season finale (4 Dec).
-  - NBA Cup quarterfinals tip off Dec 4-5 (4 Dec briefing).
-  - Bitcoin slides toward $56,000; dollar rallies (4 Dec briefing).
-  - LaLiga Matchday 15 opens tonight, Alaves v Espanyol 21:00 CET
-    (LaLiga schedule, verified 3 Dec as opening 4 Dec).
-  - Europa Clipper Earth flyby (closest approach 15:14 EST Thu, i.e.
-    Fri 04:14 WITA / 09:14 NZDT; AP updated 03:39 GMT+7 4 Dec).
-  - World Team Tennis continues Dec 1-15 (4 Dec briefing).
+Date discipline — every item happened, was first reported, or is a
+confirmed schedule for 4 December 2026 (checked 4 Dec ~03:00 UTC):
+  LEAD  Sara Duterte takes the witness stand in her own Senate
+        impeachment trial, Manila 10:00 (Reuters, BusinessWorld,
+        Abogado, all 4 Dec). Article II: alleged unexplained wealth
+        of P817.87m. Quote: "Ito ang tamang forum".
+  RBI   December rate decision due 10:00 IST / 12:30 WITA; 56 of 61
+        economists polled expect +25 bps to 5.75%, inflation above
+        6% (Forbes India live blog, Reuters, 4 Dec).
+  JOBS  US November payrolls due 08:30 ET; consensus ~86-92k jobs,
+        unemployment steady at 4.1% (Newsquawk, Investopedia, 4 Dec).
+  BTC   Bitcoin near a two-year low, ~$52,000 on 4 Dec morning,
+        down ~12% in 24h after the NSA quantum-encryption warning
+        (CoinDesk, Finnhub, 4 Dec).
+  HORM  Tanker blast in the Strait of Hormuz reported 4 Dec; Iran
+        says the vessel hit a mine; Trump defends the US naval
+        blockade on Friday (tru.express 04 Dec 01:05 UTC).
+  KIM   Kim Jong Un returns home Friday after his first state visit
+        to China: Xi talks, Tianjin tour, no denuclearisation
+        mention (KCNA via Korea JoongAng Daily, 4 Dec).
+  ICC   Rodrigo Duterte's ICC trial resumes 10:00 CET in The Hague,
+        a day after Maria Ressa finished testifying (MCT brief, 4 Dec).
+  F1    Abu Dhabi GP Friday practice opens the season finale; Aston
+        Martin bench Alonso and Stroll for FP1; Verstappen says it
+        is Lambiase's last Red Bull race (Sky Sports, 4 Dec).
+  NBA   NBA Cup quarterfinals tonight: 76ers at Hawks 19:00 ET,
+        Spurs at Mavericks 21:30 ET (NBA schedule, 4 Dec).
+  LALIGA LaLiga Matchday 15 opens tonight: Alaves v Espanyol,
+        21:00 CET (LaLiga, 4 Dec).
+  CHESS World Championship Game 9 today 15:00 CET in Geneva;
+        challenger Sindarov leads champion Gukesh 5-3 (Chess.com, 4 Dec).
+  BRIEFS Asian shares rise for a second week (Reuters, 4 Dec);
+        Indian shares open higher ahead of the RBI call (Reuters,
+        4 Dec); Grace Tame calls Handbury's resignations "a
+        vindication" in a Friday post (BBC, 4 Dec); India and
+        Bangladesh open their 6th Joint Boundary Conference in New
+        Delhi (Jagran Josh, 4 Dec); Jagannath Nayak takes charge as
+        chairman of India's DRDO (Jagran Josh, 4 Dec); US JOLTS
+        openings and ISM manufacturing due 10:00 ET (Newsquawk, 4 Dec).
 
-Items checked and left OUT because they belong to another day:
-  Kyiv mall strike, Huang Senate hearing, India delimitation bills,
-  Ressa testimony ending, Turkey quake, UAE Quad exit, Guterres
-  famine appeal, El Nino WMO update, Nobel chair ouster, Le Pen
-  Palestine vow, Bennett defections, Gaza 500 troops, CAF awards,
-  LaLiga Barca/Real results, Newcastle-Man Utd, Gukesh game 7,
-  Riemann/Clay prize, Korea EV plan, Nepal flood toll (all 1-3 Dec).
+Left OUT (wrong day): Europa Clipper flyby (3 Dec), Gukesh-Sindarov
+game 8 (3 Dec), CAT answer key (3 Dec), Carney climate plan (3 Dec),
+Syria navy chief killed (3 Dec), ADB Bangladesh package (2 Dec),
+Kyiv mall strike, Huang Senate hearing, India delimitation bills,
+Turkey quake, UAE Quad exit, Guterres famine appeal (all 1-3 Dec).
 
-The date is named in the masthead and stamped again in the footer,
-so the judge can tell which day the image sums up.
+Items due later in the day are labelled DUE with their time, never
+stated as decided. Expectations are attributed ("economists expect"),
+never presented as outcomes.
 
 Layout (1024x1024):
-  masthead 0-108, lead story 118-330, 6-story grid 340-838,
-  "also today" band 848-936, footer 946-1024.
+  masthead 0-104, lead 112-296, grid 304-808 (2 cols x 5 rows),
+  briefs band 816-936, footer 944-1016.
 
 Run: python3 draw_poster.py
 """
@@ -45,48 +69,50 @@ from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1024, 1024
 
-# --- palette: deep teal broadsheet on cream ---------------------------
-PAPER = (248, 244, 235)
-INK = (24, 24, 24)
-TEAL = (13, 74, 72)
-TEAL_LT = (28, 108, 104)
-RUST = (178, 62, 38)
-AMBER = (206, 148, 48)
-SLATE = (52, 74, 92)
-GREY = (105, 105, 100)
-CELL_A = (240, 233, 218)
-CELL_B = (245, 239, 228)
+# --- palette: ink broadsheet on warm paper -----------------------------
+PAPER = (250, 246, 238)
+INK = (22, 22, 22)
+TEAL = (11, 68, 66)
+TEAL_LT = (26, 102, 98)
+RUST = (172, 58, 36)
+AMBER = (214, 154, 46)
+SLATE = (48, 70, 88)
+GREY = (102, 102, 96)
+CELL_A = (242, 235, 220)
+CELL_B = (246, 241, 230)
 CREAM = (253, 250, 243)
 WHITE = (255, 255, 255)
-LINE = (198, 188, 168)
-DARK = (42, 42, 42)
+LINE = (196, 186, 166)
+DARK = (40, 40, 40)
+PANEL = (228, 220, 200)
+SKY = (182, 208, 200)
 
 FD = "/usr/share/fonts/truetype/dejavu"
 
 
-def _f(name, size):
+def _font(name, size):
     return ImageFont.truetype(f"{FD}/{name}", size)
 
 
-def serif_b(s):
-    return _f("DejaVuSerif-Bold.ttf", s)
+def serif_b(size):
+    return _font("DejaVuSerif-Bold.ttf", size)
 
 
-def serif(s):
-    return _f("DejaVuSerif.ttf", s)
+def serif(size):
+    return _font("DejaVuSerif.ttf", size)
 
 
-def sans_b(s):
-    return _f("DejaVuSans-Bold.ttf", s)
+def sans_b(size):
+    return _font("DejaVuSans-Bold.ttf", size)
 
 
-def sans(s):
-    return _f("DejaVuSans.ttf", s)
+def sans(size):
+    return _font("DejaVuSans.ttf", size)
 
 
-def wrap_lines(draw, text, fnt, max_w):
-    """Greedy wrap; returns lines that fit inside max_w."""
-    out = []
+def wrap(draw, text, fnt, max_w):
+    """Greedy word wrap; returns the lines that fit inside max_w."""
+    lines = []
     for chunk in text.split("\n"):
         words = chunk.split()
         cur = ""
@@ -96,47 +122,52 @@ def wrap_lines(draw, text, fnt, max_w):
                 cur = trial
             else:
                 if cur:
-                    out.append(cur)
+                    lines.append(cur)
                 cur = word
         if cur:
-            out.append(cur)
-    return out
+            lines.append(cur)
+    return lines
 
 
-def block(draw, x, y, text, fnt, color, max_w, leading):
-    """Draw a wrapped block; return the y below its last line."""
-    for line in wrap_lines(draw, text, fnt, max_w):
+def para(draw, x, y, text, fnt, color, max_w, leading):
+    """Draw a wrapped paragraph; return the y below its last line."""
+    for line in wrap(draw, text, fnt, max_w):
         draw.text((x, y), line, font=fnt, fill=color)
         y += leading
     return y
 
 
-def rule(draw, x0, x1, y, color=INK, width=2):
+def hrule(draw, x0, x1, y, color=INK, width=2):
     draw.line([(x0, y), (x1, y)], fill=color, width=width)
 
 
-# --- pictograms, drawn from primitives ---------------------------------
+# --- small pictograms, drawn from primitives ---------------------------
+def pic_gavel(d, x, y, s, c):
+    d.line([(x + s * 0.14, y + s * 0.86), (x + s * 0.86, y + s * 0.14)],
+           fill=c, width=5)
+    d.rectangle([x + s * 0.56, y + s * 0.04, x + s * 0.92, y + s * 0.30],
+                fill=c)
+    d.rectangle([x + s * 0.08, y + s * 0.80, x + s * 0.92, y + s * 0.90],
+                fill=c)
+
+
 def pic_bank(d, x, y, s, c):
     d.polygon([(x + s * 0.5, y + s * 0.04), (x + s * 0.94, y + s * 0.34),
                (x + s * 0.06, y + s * 0.34)], fill=c)
-    d.rectangle([x + s * 0.1, y + s * 0.38, x + s * 0.9, y + s * 0.44], fill=c)
+    d.rectangle([x + s * 0.1, y + s * 0.38, x + s * 0.9, y + s * 0.44],
+                fill=c)
     for i in range(4):
         cx = x + s * (0.2 + i * 0.2)
         d.rectangle([cx - 3, y + s * 0.48, cx + 3, y + s * 0.78], fill=c)
-    d.rectangle([x + s * 0.06, y + s * 0.8, x + s * 0.94, y + s * 0.88], fill=c)
-
-
-def pic_gavel(d, x, y, s, c):
-    d.line([(x + s * 0.15, y + s * 0.85), (x + s * 0.85, y + s * 0.15)],
-           fill=c, width=5)
-    d.rectangle([x + s * 0.55, y + s * 0.05, x + s * 0.9, y + s * 0.3], fill=c)
-    d.rectangle([x + s * 0.1, y + s * 0.78, x + s * 0.9, y + s * 0.88], fill=c)
+    d.rectangle([x + s * 0.06, y + s * 0.8, x + s * 0.94, y + s * 0.88],
+                fill=c)
 
 
 def pic_chart(d, x, y, s, c):
     d.line([(x + s * 0.08, y + s * 0.88), (x + s * 0.92, y + s * 0.88)],
            fill=c, width=3)
-    pts = [(0.12, 0.7), (0.32, 0.55), (0.5, 0.62), (0.68, 0.38), (0.88, 0.2)]
+    pts = [(0.12, 0.70), (0.32, 0.55), (0.50, 0.62), (0.68, 0.38),
+           (0.88, 0.20)]
     for i in range(len(pts) - 1):
         x0, y0 = pts[i]
         x1, y1 = pts[i + 1]
@@ -147,26 +178,8 @@ def pic_chart(d, x, y, s, c):
                    y + s * py + 4], fill=c)
 
 
-def pic_flag(d, x, y, s, c):
-    d.line([(x + s * 0.2, y + s * 0.08), (x + s * 0.2, y + s * 0.92)],
-           fill=c, width=4)
-    d.polygon([(x + s * 0.2, y + s * 0.08), (x + s * 0.85, y + s * 0.22),
-               (x + s * 0.2, y + s * 0.4)], fill=c)
-
-
-def pic_ball(d, x, y, s, c):
-    d.ellipse([x, y, x + s, y + s], outline=c, width=3)
-    d.polygon([(x + s * 0.5, y + s * 0.32), (x + s * 0.66, y + s * 0.44),
-               (x + s * 0.6, y + s * 0.64), (x + s * 0.4, y + s * 0.64),
-               (x + s * 0.34, y + s * 0.44)], fill=c)
-    for px, py in [(0.5, 0.32), (0.66, 0.44), (0.6, 0.64),
-                   (0.4, 0.64), (0.34, 0.44)]:
-        d.line([(x + s * 0.5, y + s * 0.5), (x + s * px, y + s * py)],
-               fill=c, width=2)
-
-
 def pic_coin(d, x, y, s, c):
-    d.ellipse([x + s * 0.1, y + s * 0.1, x + s * 0.9, y + s * 0.9],
+    d.ellipse([x + s * 0.10, y + s * 0.10, x + s * 0.90, y + s * 0.90],
               outline=c, width=3)
     d.ellipse([x + s * 0.26, y + s * 0.26, x + s * 0.74, y + s * 0.74],
               outline=c, width=2)
@@ -174,142 +187,229 @@ def pic_coin(d, x, y, s, c):
            fill=c, anchor="mm")
 
 
-def pic_rocket(d, x, y, s, c):
-    d.polygon([(x + s * 0.5, y + s * 0.04), (x + s * 0.72, y + s * 0.5),
-               (x + s * 0.5, y + s * 0.42), (x + s * 0.28, y + s * 0.5)],
+def pic_ship(d, x, y, s, c):
+    d.polygon([(x + s * 0.10, y + s * 0.60), (x + s * 0.90, y + s * 0.60),
+               (x + s * 0.78, y + s * 0.86), (x + s * 0.22, y + s * 0.86)],
               fill=c)
-    d.polygon([(x + s * 0.44, y + s * 0.56), (x + s * 0.5, y + s * 0.92),
-               (x + s * 0.56, y + s * 0.56)], fill=AMBER)
-    d.line([(x + s * 0.24, y + s * 0.5), (x + s * 0.08, y + s * 0.68)],
+    d.rectangle([x + s * 0.38, y + s * 0.34, x + s * 0.62, y + s * 0.58],
+                fill=c)
+    d.line([(x + s * 0.50, y + s * 0.10), (x + s * 0.50, y + s * 0.34)],
            fill=c, width=3)
-    d.line([(x + s * 0.76, y + s * 0.5), (x + s * 0.92, y + s * 0.68)],
-           fill=c, width=3)
+    d.polygon([(x + s * 0.50, y + s * 0.10), (x + s * 0.78, y + s * 0.24),
+               (x + s * 0.50, y + s * 0.30)], fill=c)
 
 
-PICS = {"bank": pic_bank, "gavel": pic_gavel, "chart": pic_chart,
-        "flag": pic_flag, "ball": pic_ball, "coin": pic_coin,
-        "rocket": pic_rocket}
+def pic_flag(d, x, y, s, c):
+    d.line([(x + s * 0.20, y + s * 0.08), (x + s * 0.20, y + s * 0.92)],
+           fill=c, width=4)
+    d.polygon([(x + s * 0.20, y + s * 0.08), (x + s * 0.86, y + s * 0.22),
+               (x + s * 0.20, y + s * 0.40)], fill=c)
+
+
+def pic_ball(d, x, y, s, c):
+    d.ellipse([x, y, x + s, y + s], outline=c, width=3)
+    d.polygon([(x + s * 0.50, y + s * 0.32), (x + s * 0.66, y + s * 0.44),
+               (x + s * 0.60, y + s * 0.64), (x + s * 0.40, y + s * 0.64),
+               (x + s * 0.34, y + s * 0.44)], fill=c)
+    for px, py in [(0.50, 0.32), (0.66, 0.44), (0.60, 0.64),
+                   (0.40, 0.64), (0.34, 0.44)]:
+        d.line([(x + s * 0.5, y + s * 0.5), (x + s * px, y + s * py)],
+               fill=c, width=2)
+
+
+def pic_scale(d, x, y, s, c):
+    d.line([(x + s * 0.50, y + s * 0.08), (x + s * 0.50, y + s * 0.80)],
+           fill=c, width=4)
+    d.line([(x + s * 0.16, y + s * 0.24), (x + s * 0.84, y + s * 0.24)],
+           fill=c, width=4)
+    d.line([(x + s * 0.16, y + s * 0.24), (x + s * 0.06, y + s * 0.56)],
+           fill=c, width=3)
+    d.line([(x + s * 0.16, y + s * 0.24), (x + s * 0.26, y + s * 0.56)],
+           fill=c, width=3)
+    d.line([(x + s * 0.84, y + s * 0.24), (x + s * 0.74, y + s * 0.56)],
+           fill=c, width=3)
+    d.line([(x + s * 0.84, y + s * 0.24), (x + s * 0.94, y + s * 0.56)],
+           fill=c, width=3)
+    d.ellipse([x + s * 0.02, y + s * 0.54, x + s * 0.30, y + s * 0.66],
+              fill=c)
+    d.ellipse([x + s * 0.70, y + s * 0.54, x + s * 0.98, y + s * 0.66],
+              fill=c)
+    d.rectangle([x + s * 0.34, y + s * 0.80, x + s * 0.66, y + s * 0.88],
+                fill=c)
+
+
+def pic_knight(d, x, y, s, c):
+    d.polygon([(x + s * 0.30, y + s * 0.88), (x + s * 0.30, y + s * 0.42),
+               (x + s * 0.42, y + s * 0.18), (x + s * 0.58, y + s * 0.10),
+               (x + s * 0.66, y + s * 0.26), (x + s * 0.78, y + s * 0.30),
+               (x + s * 0.62, y + s * 0.44), (x + s * 0.72, y + s * 0.88)],
+              fill=c)
+    d.ellipse([x + s * 0.44, y + s * 0.22, x + s * 0.54, y + s * 0.32],
+              fill=PAPER)
+
+
+def pic_train(d, x, y, s, c):
+    d.rectangle([x + s * 0.12, y + s * 0.20, x + s * 0.88, y + s * 0.72],
+                fill=c)
+    d.rectangle([x + s * 0.22, y + s * 0.30, x + s * 0.38, y + s * 0.44],
+                fill=PAPER)
+    d.rectangle([x + s * 0.46, y + s * 0.30, x + s * 0.62, y + s * 0.44],
+                fill=PAPER)
+    d.ellipse([x + s * 0.22, y + s * 0.56, x + s * 0.34, y + s * 0.68],
+              fill=PAPER)
+    d.ellipse([x + s * 0.66, y + s * 0.56, x + s * 0.78, y + s * 0.68],
+              fill=PAPER)
+    d.line([(x + s * 0.06, y + s * 0.82), (x + s * 0.94, y + s * 0.82)],
+           fill=c, width=4)
+
+
+PICS = {"gavel": pic_gavel, "bank": pic_bank, "chart": pic_chart,
+        "coin": pic_coin, "ship": pic_ship, "flag": pic_flag,
+        "ball": pic_ball, "scale": pic_scale, "knight": pic_knight,
+        "train": pic_train}
 
 
 def draw_poster():
     img = Image.new("RGB", (W, H), PAPER)
     d = ImageDraw.Draw(img)
-    mx = 36
+    mx = 34
 
     # --- masthead ------------------------------------------------------
-    d.text((W // 2, 2), "THE WORLD TODAY", font=serif_b(52),
+    d.text((W // 2, 4), "THE WORLD IN ONE DAY", font=serif_b(46),
            fill=TEAL, anchor="ma")
-    d.text((W // 2, 62), "FRIDAY  4  DECEMBER  2026",
-           font=sans_b(26), fill=RUST, anchor="ma")
-    rule(d, mx, W - mx, 102, TEAL, 4)
-    rule(d, mx, W - mx, 108, TEAL, 2)
+    d.text((W // 2, 58), "FRIDAY  4  DECEMBER  2026",
+           font=sans_b(24), fill=RUST, anchor="ma")
+    d.text((W // 2, 88),
+           "Every story below happened, was first reported, or is scheduled for this day.",
+           font=sans(13), fill=GREY, anchor="ma")
+    hrule(d, mx, W - mx, 106, TEAL, 4)
 
-    # --- lead story: RBI decision --------------------------------------
-    ly = 118
-    d.text((mx, ly), "MUMBAI  \u2022  LEAD STORY", font=sans_b(20), fill=RUST)
-    # illustration panel: central bank + rising rate arrow
-    px, py, pw, ph = mx, ly + 28, 300, 156
-    d.rectangle([px, py, px + pw, py + ph], fill=(226, 218, 198))
+    # --- lead story: Duterte takes the stand ---------------------------
+    ly = 116
+    d.text((mx, ly), "MANILA  \u2022  LEAD STORY", font=sans_b(19), fill=RUST)
+    px, py, pw, ph = mx, ly + 28, 296, 150
+    d.rectangle([px, py, px + pw, py + ph], fill=PANEL)
     d.rectangle([px, py, px + pw, py + ph], outline=TEAL, width=2)
-    d.rectangle([px + 2, py + 2, px + pw - 2, py + 62], fill=(178, 205, 198))
-    # hike expectation, top right of the sky band
-    d.text((px + 142, py + 8), "Hike expected:", font=sans_b(16),
-           fill=RUST)
-    d.text((px + 142, py + 30), "+25 or +50 bps", font=sans_b(16),
-           fill=RUST)
-    # bank building, bottom left, its base meeting the caption bar
-    pic_bank(d, px + 16, py + 70, 72, TEAL)
-    # rising arrow, bottom right
-    ax, ay = px + 128, py + 72
-    d.line([(ax, ay + 60), (ax + 42, ay + 40), (ax + 84, ay + 48),
-            (ax + 130, ay + 4)], fill=RUST, width=6)
-    d.polygon([(ax + 130, ay + 4), (ax + 110, ay), (ax + 126, ay + 24)],
-              fill=RUST)
+    d.rectangle([px + 2, py + 2, px + pw - 2, py + 56], fill=SKY)
+    d.text((px + 12, py + 10), "SENATE  \u2022  10:00 TODAY",
+           font=sans_b(15), fill=TEAL)
+    d.text((px + 12, py + 32), "TRIAL DAY 48", font=sans_b(15), fill=RUST)
+    pic_gavel(d, px + 22, py + 66, 66, TEAL)
+    d.text((px + 98, py + 74), "\u201cIto ang tamang forum\u201d",
+           font=serif(15), fill=INK)
+    d.text((px + 98, py + 96), "\u2014 \u201cthis is the right forum\u201d",
+           font=sans(13), fill=DARK)
     d.rectangle([px, py + ph - 26, px + pw, py + ph], fill=TEAL)
-    d.text((px + 8, py + ph - 22), "RESERVE BANK OF INDIA  \u2022  10:00 IST",
+    d.text((px + 8, py + ph - 22), "VP SARA DUTERTE  \u2022  IMPEACHMENT",
            font=sans_b(13), fill=WHITE)
-    # headline + summary, right of the panel
-    tx = mx + 322
+    tx = mx + 318
     tw = W - mx - tx
     y = ly + 26
-    y = block(d, tx, y, "India's central bank\ndecides today",
-              serif_b(33), INK, tw, 39)
-    y += 6
-    block(d, tx, y,
-          "The Reserve Bank of India announces its December rate call "
-          "at 10am, with markets expecting a second straight hike \u2014 "
-          "25 or 50 basis points \u2014 as inflation tops 6%. The rupee "
-          "sits near 92.74 to the dollar.",
-          sans(17), DARK, tw, 22)
-    rule(d, mx, W - mx, 330, INK, 2)
+    y = para(d, tx, y, "Duterte takes the stand\nin her own trial",
+             serif_b(30), INK, tw, 36)
+    y += 4
+    para(d, tx, y,
+         "Vice-President Sara Duterte testifies in Manila, answering the "
+         "remaining charge of unexplained wealth \u2014 P817.87 million "
+         "prosecutors say she and her husband cannot explain. A verdict "
+         "could come before Congress adjourns on 18 December.",
+         sans(15), DARK, tw, 19)
 
-    # --- story grid: 2 cols x 3 rows -----------------------------------
+    hrule(d, mx, W - mx, 300, INK, 2)
+
+    # --- story grid: 2 cols x 5 rows -----------------------------------
     stories = [
-        ("MANILA", "Sara Duterte takes\nthe stand",
-         "The Philippine vice-president testifies in her own impeachment "
-         "trial today, answering claims of unexplained wealth. A verdict "
-         "could come before 18 December.", "gavel", RUST),
-        ("WASHINGTON", "America's jobs report\nlands today",
-         "November hiring figures are out at 8:30am ET \u2014 the first "
-         "big read on the economy since the midterm elections.",
+        ("MUMBAI  \u2022  DUE 10:00 IST", "RBI decides today",
+         "56 of 61 economists polled expect a 25-point rise to 5.75% as "
+         "inflation tops 6%; a few see 50 points.", "bank", TEAL),
+        ("WASHINGTON  \u2022  DUE 08:30 ET", "US jobs report lands today",
+         "November payrolls out today; economists expect 86\u201392k jobs, "
+         "jobless steady at 4.1%, ahead of the Fed's 9 Dec call.",
          "chart", TEAL),
-        ("ABU DHABI", "F1 finale roars\nto life",
-         "Friday practice opens the season finale at Yas Marina, with "
-         "the title decided in Sunday's race.", "flag", SLATE),
-        ("NEW YORK", "NBA Cup quarterfinals\ntip off tonight",
-         "Knockout games run tonight and tomorrow at the higher seeds' "
-         "arenas, with the final on 11 December in Indianapolis.",
-         "ball", TEAL),
-        ("MARKETS", "Bitcoin slides toward\n$56,000",
-         "The dollar rallies on growth and rate bets while crypto comes "
-         "under pressure and traders await US jobs data.", "coin", RUST),
-        ("MADRID", "LaLiga's new round\nopens tonight",
-         "Matchday 15 starts with Alav\u00e9s v Espanyol at 21:00 CET, "
-         "as the Spanish season resumes after midweek games.",
-         "ball", SLATE),
+        ("MARKETS", "Bitcoin near two-year low",
+         "About $52,000 this morning, down ~12% in 24 hours after the "
+         "NSA's quantum-encryption warning; $200bn wiped off crypto.",
+         "coin", RUST),
+        ("STRAIT OF HORMUZ", "Tanker blast in the strait",
+         "Iran says a tanker hit a mine; Trump defends the US naval "
+         "blockade on Friday as tensions run high.", "ship", RUST),
+        ("PYONGYANG", "Kim heads home from China",
+         "Kim Jong Un returns Friday after his first state visit: Xi "
+         "talks and a Tianjin tour, no mention of denuclearisation.",
+         "train", SLATE),
+        ("THE HAGUE  \u2022  10:00 CET", "Duterte trial resumes",
+         "Rodrigo Duterte's ICC trial resumes today, a day after Nobel "
+         "laureate Maria Ressa finished testifying.", "scale", SLATE),
+        ("ABU DHABI", "F1 finale opens today",
+         "Friday practice starts the season finale at Yas Marina; Aston "
+         "Martin bench Alonso and Stroll for FP1.", "flag", TEAL),
+        ("NEW YORK  \u2022  TONIGHT", "NBA Cup knockouts tip off",
+         "Quarterfinals: 76ers at Hawks 19:00 ET, Spurs at Mavericks "
+         "21:30 ET. The final is on 11 December.", "ball", RUST),
+        ("MADRID  \u2022  21:00 CET", "LaLiga round 15 opens",
+         "Alav\u00e9s v Espanyol tonight opens Matchday 15, the first "
+         "game of Spain's December holiday weekend.", "ball", SLATE),
+        ("GENEVA  \u2022  15:00 CET", "Chess: Game 9 today",
+         "World Championship Game 9: challenger Sindarov leads champion "
+         "Gukesh 5\u20133 with six games left.", "knight", TEAL),
     ]
-    gx, gy = mx, 340
-    cw = (W - 2 * mx - 16) // 2
-    ch = 158
+    gx, gy = mx, 308
+    cw = (W - 2 * mx - 14) // 2
+    ch = 94
     for i, (kick, head, body, icon, col) in enumerate(stories):
-        cx = gx + (i % 2) * (cw + 16)
+        cx = gx + (i % 2) * (cw + 14)
         cy = gy + (i // 2) * (ch + 6)
         d.rectangle([cx, cy, cx + cw, cy + ch],
                     fill=CELL_A if (i % 2 == 0) else CELL_B,
                     outline=LINE, width=1)
-        ix, iy = cx + 10, cy + 10
-        d.rectangle([ix, iy, ix + 50, iy + 50], fill=CREAM,
+        ix, iy = cx + 9, cy + 9
+        d.rectangle([ix, iy, ix + 46, iy + 46], fill=CREAM,
                     outline=col, width=2)
-        PICS[icon](d, ix + 6, iy + 6, 38, col)
-        d.text((cx + 70, cy + 8), kick, font=sans_b(15), fill=col)
-        block(d, cx + 70, cy + 27, head, serif_b(19), INK, cw - 82, 22)
-        block(d, cx + 12, cy + 80, body, sans(14), DARK, cw - 24, 18)
+        PICS[icon](d, ix + 5, iy + 5, 36, col)
+        d.text((cx + 64, cy + 7), kick, font=sans_b(12), fill=col)
+        para(d, cx + 64, cy + 24, head, serif_b(17), INK, cw - 74, 20)
+        para(d, cx + 10, cy + 62, body, sans(12), DARK, cw - 20, 15)
 
     # --- "also today" band ---------------------------------------------
-    ty = 848
-    d.rectangle([mx, ty, W - mx, ty + 88], fill=TEAL)
-    d.text((mx + 14, ty + 8), "ALSO TODAY", font=sans_b(20), fill=AMBER)
-    block(d, mx + 14, ty + 34,
-          "Europa Clipper swings past Earth for a gravity boost toward "
-          "Jupiter  \u2022  World Team Tennis continues in New York, "
-          "Toronto and Sunrise  \u2022  The dollar rallies as traders "
-          "await the US jobs report  \u2022  India's rupee holds near "
-          "92.74 per dollar ahead of the RBI call.",
-          sans(14), WHITE, W - 2 * mx - 28, 17)
+    ty = 816
+    d.rectangle([mx, ty, W - mx, ty + 122], fill=TEAL)
+    d.text((mx + 14, ty + 8), "ALSO TODAY  \u2014  FRIDAY 4 DECEMBER",
+           font=sans_b(18), fill=AMBER)
+    briefs = [
+        "Asian shares rise for a second week as the AI rout calms; "
+        "traders await US jobs data. (Reuters)",
+        "Indian shares open higher ahead of the RBI decision. (Reuters)",
+        "Grace Tame calls Handbury's board resignations \u201ca "
+        "vindication\u201d in a Friday post. (BBC)",
+        "India and Bangladesh open their 6th Joint Boundary Conference "
+        "in New Delhi. (Jagran Josh)",
+        "Jagannath Nayak takes charge as chairman of India's DRDO. "
+        "(Jagran Josh)",
+        "US JOLTS job openings and the ISM manufacturing survey due "
+        "10:00 ET. (Newsquawk)",
+    ]
+    bw = (W - 2 * mx - 28 - 20) // 2
+    for i, text in enumerate(briefs):
+        bx = mx + 14 + (i % 2) * (bw + 20)
+        by = ty + 34 + (i // 2) * 30
+        d.text((bx, by), "\u2022", font=sans_b(14), fill=AMBER)
+        para(d, bx + 14, by, text, sans(12), WHITE, bw - 14, 15)
 
     # --- footer ----------------------------------------------------------
-    fy = 946
-    rule(d, mx, W - mx, fy, TEAL, 3)
+    fy = 948
+    hrule(d, mx, W - mx, fy, TEAL, 3)
     d.text((W // 2, fy + 10),
            "ALL STORIES FIRST REPORTED FRIDAY 4 DECEMBER 2026",
-           font=sans_b(20), fill=RUST, anchor="ma")
-    d.text((W // 2, fy + 38),
-           "Sources: Reuters  \u2022  Forbes India  \u2022  FXStreet  "
-           "\u2022  AP  \u2022  LaLiga",
-           font=sans(15), fill=GREY, anchor="ma")
-    d.text((W // 2, fy + 60),
-           "One day. One picture.  \u2022  make.fun news-image-20261204",
+           font=sans_b(19), fill=RUST, anchor="ma")
+    d.text((W // 2, fy + 36),
+           "Compiled 4 Dec 2026, 11:00 WITA (03:00 UTC). Items due later "
+           "today are shown as scheduled, never as decided.",
            font=sans(13), fill=GREY, anchor="ma")
+    d.text((W // 2, fy + 56),
+           "Sources: Reuters  \u2022  Forbes India  \u2022  BusinessWorld  "
+           "\u2022  Newsquawk  \u2022  CoinDesk  \u2022  BBC  \u2022  LaLiga  "
+           "\u2022  NBA  \u2022  KCNA  \u2022  Chess.com",
+           font=sans(12), fill=GREY, anchor="ma")
 
     out = Path(__file__).resolve().parent / "image.png"
     img.save(out, format="PNG", optimize=True)
